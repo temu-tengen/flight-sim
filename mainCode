@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Sim 2d</title>
+
+    <style>
+        body {
+            background-color: black;
+            color: white;
+        }
+
+        canvas {
+            border: 4px solid black;
+            background-color: lightskyblue;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="game" width="1000" height="600"></canvas>
+
+    <script>
+
+const game = document.getElementById("game");
+const ctx = game.getContext("2d");
+
+const cessna = new Image();
+cessna.src = "https://i.ibb.co/Jw23mZnR/cessna-Temp-removebg-preview.png";
+
+//buildings
+const buildingA = new Image();
+buildingA.src = "https://i.ibb.co/jZhJ510h/Gemini-Generated-Image-2clb5l2clb5l2clb-removebg-preview.png";
+const buildingB = new Image();
+buildingB.src = "https://i.ibb.co/N6N6y4gp/Gemini-Generated-Image-cutibscutibscuti-removebg-preview.png";
+const buildingC = new Image()
+buildingC.src = "https://i.ibb.co/Z6sZbnQF/Gemini-Generated-Image-i87xkji87xkji87x-removebg-preview.png";
+const buildingD = new Image();
+buildingD.src = "https://i.ibb.co/pvLBCSSK/Gemini-Generated-Image-uwp1bxuwp1bxuwp1-removebg-preview-1.png";
+const buildingE = new Image();
+buildingE.src = "https://i.ibb.co/pvLBCSSK/Gemini-Generated-Image-uwp1bxuwp1bxuwp1-removebg-preview-1.png";
+
+//clouds
+const clouds = new Image();
+clouds.src = "https://i.ibb.co/qLfDFfBQ/8697741-removebg-preview.png";
+
+//grass
+const grass = new Image();
+grass.src = "https://i.ibb.co/QvX3nFR6/temp-Grass-removebg-preview.png";
+
+const ground = 450;
+
+let planeX = 100;
+let planeY = ground;
+
+let dx = 0;
+let dy = 0;
+
+let gravity = 0.6;
+
+let cameraX = 0;
+let panArea = 400;
+
+let liftPower = -1;
+
+let rightKeyRelease = false;
+let leftKeyRelease = false;
+
+let rightKeyPressed = false;
+let leftKeyPressed = false;
+
+let upArrowPressed = false;
+let downArrowPressed = false;
+
+let crash = false;
+
+//other vars
+let grassX = 1200;
+let grassW = 100;
+
+document.addEventListener("keydown", (event) => {
+    switch (event.key) {
+        case "ArrowRight":
+            dx = dx+0.1;
+            rightKeyPressed = true;
+            break;
+        case "ArrowLeft":
+            dx = dx-0.1;
+            leftKeyPressed = true;
+            break;
+        case "ArrowUp":
+            dy += liftPower;
+            upArrowPressed = true;
+            downArrowPressed = false;
+            break;
+        case "ArrowDown":
+            dy += -liftPower;
+            downArrowPressed = true;
+            upArrowPressed = false;
+            break;
+    }
+});
+
+document.addEventListener("keyup", (event) => {
+    if (event.key === "ArrowRight") {
+        rightKeyRelease = true;
+        rightKeyPressed = false;
+    }
+
+    if (event.key === "ArrowLeft") {
+        leftKeyRelease = true;
+        leftKeyPressed = false;
+    }
+});
+
+function drawScene() {
+    ctx.beginPath();
+
+    ctx.save();
+    ctx.translate(-cameraX, 0);
+
+    ctx.drawImage(clouds, 500, 100, 500, 500);
+    ctx.drawImage(clouds, 1500, -1000, 500, 500);
+
+    //stone earth
+    ctx.fillStyle = "grey";
+    ctx.fillRect(0, 550, 5000, 50);
+
+    //runway
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 550, 1200, 20);
+
+    ctx.drawImage(cessna, planeX, planeY, 175, 140);
+
+    //buildings
+    ctx.drawImage(buildingB, 3000, ground-116, 100, 250);
+    ctx.drawImage(buildingA, 3120, ground-225, 100, 350)
+
+
+    //grass
+    for (let i = 1200; i < 5000; i += grassW) {
+        ctx.drawImage(grass, i, 530, grassW, 20);
+    }
+
+    ctx.restore();
+
+    //crash dsiplay
+    if (crash) {
+        ctx.font = "67px Arial";
+        ctx.fillStyle = "red";
+        ctx.fillText("YOU CRASHED", 300, 280); 
+    }
+
+    ctx.font = "20px Verdana";
+    ctx.fillText("Throttle: " + -dy, 100, 100);
+    ctx.fillText("Airspeed(Unit): " + Math.round(dx*100), 100, 140);
+
+    ctx.closePath();
+}
+
+function animateScene() {
+    ctx.clearRect(0, 0, 1000, 600);
+
+    if (planeY >= ground && dy >= 3) {
+        crash = true;
+    }
+
+    if (planeY >= ground) {
+        planeY = ground;
+    }
+
+
+    if (planeY < ground) {
+        if (dx < 0) {
+            dx = 0;
+        }
+
+        if (dx <= 4) {
+            planeY++;
+
+        }
+    }
+
+    if (planeY >= ground && dx <= 4) {
+        dy++;
+        if (dy >= 0) {
+            dy = 0;
+        }
+    }
+
+    if (rightKeyPressed) {
+        if (dx > 12) {
+            dx = 12;
+        }
+    }
+
+    if (leftKeyPressed) {
+        if (dx > 4) {
+            dx = 4;
+        }
+    }
+
+    if (upArrowPressed) {
+        if (dy < -4) {
+            dy = -4;
+        }
+    }
+
+    if (downArrowPressed) {
+        if (dy > 4) {
+            dy = 4;
+        }
+    }
+
+    //movement starts here {
+
+    planeX+=dx;
+
+    if (dx > 5) {
+        planeY+=dy;
+    }
+
+    //movement ends here }
+
+    if (rightKeyRelease == true) {
+        if (dx < 8) {
+            dx = dx-0.04;
+            if (dx < 0) {
+                dx = 0;
+                rightKeyRelease = false;
+            }
+        } else if (dx >= 8) {
+            dx = dx-0.01;
+            if (dx < 0) {
+                dx = 0;
+                rightKeyRelease = false;
+            }
+        }
+    }
+
+    if (leftKeyRelease) {
+        if (dx < 8) {
+            dx= dx+0.1;
+            if (dx > 0) {
+                dx = 0;
+                leftKeyRelease = false;
+            }
+        } else if (dx >= 8) {
+            dx = dx+0.04;
+            if (dx > 0) {
+                dx = 0;
+                leftKeyRelease = true;
+            }
+        }
+    }
+
+    if (planeX - cameraX > panArea) {
+        cameraX = planeX - panArea;
+    }
+
+    drawScene();
+
+    requestAnimationFrame(animateScene);
+
+}
+
+let imagesLoaded = 0;
+
+function imageLoadHandler() {
+    imagesLoaded++;
+
+    if (imagesLoaded == 7) {
+        drawScene();
+        animateScene();
+    }
+}
+
+cessna.onload = imageLoadHandler;
+
+grass.onload = imageLoadHandler;
+
+buildingA.onload = imageLoadHandler;
+buildingB.onload = imageLoadHandler;
+buildingC.onload = imageLoadHandler;
+buildingD.onload = imageLoadHandler;
+buildingE.onload = imageLoadHandler;
+
+
+    </script>
+    
+</body>
+</html>
